@@ -2,42 +2,58 @@
 import { RouterLink, RouterView } from 'vue-router'
 import { getRecords } from '@/store'
 
+const navigation = [
+  { label: 'Expenses', to: '/', icon: '▤' },
+  { label: 'People', to: '/people', icon: '●' },
+  { label: 'Summary', to: '/summary', icon: '◒' },
+  { label: 'Logs', to: '/logs', icon: '≡' },
+]
+
 function toYaml(records: CostData[]): string {
   if (records.length === 0) return 'records: []\n'
   let yaml = 'records:\n'
-  for (const r of records) {
-    yaml += `  - payer: "${r.payer}"\n`
-    yaml += `    amount: ${r.amount ?? 'null'}\n`
-    yaml += `    currency: "${r.currency}"\n`
-    yaml += `    what: "${r.what}"\n`
-    yaml += `    shares:\n`
-    for (const s of r.shares) {
-      yaml += `      - who: "${s.who}"\n`
-      yaml += `        amount: ${s.amount ?? 'null'}\n`
+  for (const record of records) {
+    yaml += `  - payer: "${record.payer}"\n`
+    yaml += `    amount: ${record.amount ?? 'null'}\n`
+    yaml += `    currency: "${record.currency}"\n`
+    yaml += `    what: "${record.what}"\n`
+    yaml += '    shares:\n'
+    for (const share of record.shares) {
+      yaml += `      - who: "${share.who}"\n`
+      yaml += `        amount: ${share.amount ?? 'null'}\n`
     }
   }
   return yaml
 }
 
 async function exportToClipboard() {
-  const records = getRecords()
-  const yaml = toYaml(records)
+  const yaml = toYaml(getRecords())
   await navigator.clipboard.writeText(yaml)
 }
 </script>
 
 <template>
-  <header class="flex justify-between items-center p-4 bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-white">
-    <nav class="flex gap-4">
-      <RouterLink to="/" class="btn p2">Home</RouterLink>
-      <RouterLink to="/logs" class="btn p2">Logs</RouterLink>
+  <header class="app-header">
+    <RouterLink class="brand-link" to="/" aria-label="Trip Expenses home">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>goodtrip</span>
+    </RouterLink>
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <RouterLink v-for="item in navigation" :key="item.to" :to="item.to" class="desktop-nav-link">
+        {{ item.label }}
+      </RouterLink>
     </nav>
-    <button @click="exportToClipboard" class="bg-gray-300 hover:bg-gray-400 text-gray-800 dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-white px-3 py-1 rounded text-sm">
-      Export
+    <button class="export-button" type="button" @click="exportToClipboard">
+      <span aria-hidden="true">↗</span> Export
     </button>
   </header>
 
   <RouterView />
-</template>
 
-<style scoped></style>
+  <nav class="mobile-tabbar" aria-label="Primary navigation">
+    <RouterLink v-for="item in navigation" :key="item.to" :to="item.to" class="mobile-tab">
+      <span class="mobile-tab-icon" aria-hidden="true">{{ item.icon }}</span>
+      <span>{{ item.label }}</span>
+    </RouterLink>
+  </nav>
+</template>

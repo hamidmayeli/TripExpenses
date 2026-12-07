@@ -1,3 +1,5 @@
+const PEOPLE_KEY = 'people'
+
 const saveRecord = (record: CostData) => {
   validateRecord(record)
 
@@ -20,14 +22,54 @@ const validateRecord = (record: CostData) => {
   })
 
   // Validate amount (record.amount should be equal to the sum of shares)
-  const totalShares = record.shares.reduce((acc, share) => acc + (share.amount || 0), 0)
-  if (record.amount !== totalShares) {
+  const totalSharesCents = record.shares.reduce((acc, share) => acc + Math.round((share.amount || 0) * 100), 0)
+  const amountCents = Math.round(record.amount * 100)
+  if (amountCents !== totalSharesCents) {
     throw new Error('The total amount should be equal to the sum of shares')
   }
 }
 
 const getRecords = () => {
   return JSON.parse(localStorage.getItem('records') || '[]') as CostData[]
+}
+
+const getPeople = () => {
+  const savedPeople = localStorage.getItem(PEOPLE_KEY)
+  if (savedPeople !== null) {
+    return JSON.parse(savedPeople) as string[]
+  }
+
+  const legacyPeople = new Set<string>()
+  getRecords().forEach((record) => {
+    if (record.payer) legacyPeople.add(record.payer)
+    record.shares.forEach((share) => {
+      if (share.who) legacyPeople.add(share.who)
+    })
+  })
+
+  const people = Array.from(legacyPeople)
+  localStorage.setItem(PEOPLE_KEY, JSON.stringify(people))
+  return people
+}
+
+const addPerson = (name: string) => {
+  const trimmedName = name.trim()
+  if (!trimmedName) throw new Error('Enter a name')
+
+  const people = getPeople()
+  if (people.some((person) => person.toLocaleLowerCase() === trimmedName.toLocaleLowerCase())) {
+    throw new Error('That person is already on the list')
+  }
+
+  people.push(trimmedName)
+  localStorage.setItem(PEOPLE_KEY, JSON.stringify(people))
+  return people
+}
+
+const removePerson = (name: string) => {
+  const people = getPeople().filter((person) => person !== name)
+  localStorage.setItem(PEOPLE_KEY, JSON.stringify(people))
+  return people
 }
 
 const removeRecord = (index: number) => {
@@ -66,4 +108,15 @@ const getLogs = () => {
   })
 }
 
-export { saveRecord, validateRecord, getRecords, removeRecord, updateRecord, addLog, getLogs }
+export {
+  saveRecord,
+  validateRecord,
+  getRecords,
+  getPeople,
+  addPerson,
+  removePerson,
+  removeRecord,
+  updateRecord,
+  addLog,
+  getLogs,
+}

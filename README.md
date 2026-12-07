@@ -1,6 +1,13 @@
-# cost-mngr
+# Trip Expenses
 
-This template should help get you started developing with Vue 3 in Vite.
+A responsive trip-expense tracker for keeping participants, shared costs, and balances together.
+
+## Features
+
+- Manage trip participants and choose them from payer and share menus.
+- Enter individual shares and split any remaining amount evenly across selected people.
+- Review expenses and per-person balances on desktop or mobile. Mobile navigation stays within easy reach at the bottom of the screen.
+- Expense and participant data are stored locally in the browser. Existing expense names are imported into the participant list the first time it is opened.
 
 ## Recommended IDE Setup
 

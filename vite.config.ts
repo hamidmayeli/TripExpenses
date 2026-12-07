@@ -20,8 +20,8 @@ export default defineConfig({
         short_name: 'Expenses',
         start_url: '/',
         display: 'standalone',
-        background_color: '#ffffff',
-        theme_color: '#42b983',
+        background_color: '#faf3f6',
+        theme_color: '#bb587d',
         icons: [
           {
             src: 'pwa-192x192.png',

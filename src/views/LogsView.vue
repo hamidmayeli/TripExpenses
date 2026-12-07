@@ -1,24 +1,29 @@
 <template>
-  <div class="p-6 bg-gray-50 min-h-screen text-gray-800 dark:bg-gray-900 dark:text-gray-200">
-    <h1 class="text-2xl font-bold mb-4">System Logs</h1>
+  <main class="page-container">
+    <section class="page-intro">
+      <div>
+        <p class="eyebrow">APP ACTIVITY</p>
+        <h1>System logs</h1>
+        <p class="page-description">A handy record of what’s happened in the app.</p>
+      </div>
+      <span class="logs-illustration" aria-hidden="true">≡</span>
+    </section>
 
-    <div v-if="logs.length === 0" class="text-gray-500 dark:text-gray-400">No logs available.</div>
-
-    <ul v-else class="space-y-4 flex flex-col gap-4">
-      <li v-for="(log, index) in logs" :key="index" class="p-4 rounded border shadow" :class="logTypeClass(log.type)">
-        <div class="flex justify-between items-center mb-2">
-          <span class="font-semibold">{{ formatDate(log.date) }}</span>
-          <span class="text-sm px-2 py-1 rounded-full text-white" :class="badgeClass(log.type)">
-            {{ log.type.toUpperCase() }}
-          </span>
+    <div v-if="logs.length === 0" class="logs-empty">No activity to show yet.</div>
+    <ul v-else class="log-list">
+      <li v-for="(log, index) in logs" :key="index" class="log-card" :class="`log-${log.type}`">
+        <div class="log-heading">
+          <div class="log-kind">
+            <span class="log-dot"></span>
+            <span>{{ log.type }}</span>
+          </div>
+          <time>{{ formatDate(log.date) }}</time>
         </div>
-        <div class="mb-1 text-gray-800 dark:text-gray-100">{{ log.message }}</div>
-        <pre class="bg-gray-200 text-gray-700 dark:bg-gray-800 dark:text-gray-300 p-2 rounded text-sm overflow-x-auto">
-{{ formatData(log.data) }}
-        </pre>
+        <p class="log-message">{{ log.message }}</p>
+        <pre>{{ formatData(log.data) }}</pre>
       </li>
     </ul>
-  </div>
+  </main>
 </template>
 
 <script lang="ts" setup>
@@ -34,30 +39,131 @@ function formatDate(date: Date): string {
 function formatData(data: object): string {
   return JSON.stringify(data, null, 2)
 }
-
-function logTypeClass(type: Log['type']): string {
-  switch (type) {
-    case 'info':
-      return 'border-blue-300 bg-blue-50 dark:border-blue-500 dark:bg-blue-950'
-    case 'warning':
-      return 'border-yellow-300 bg-yellow-50 dark:border-yellow-500 dark:bg-yellow-900'
-    case 'error':
-      return 'border-red-300 bg-red-50 dark:border-red-500 dark:bg-red-900'
-    default:
-      return ''
-  }
-}
-
-function badgeClass(type: Log['type']): string {
-  switch (type) {
-    case 'info':
-      return 'bg-blue-600'
-    case 'warning':
-      return 'bg-yellow-600'
-    case 'error':
-      return 'bg-red-600'
-    default:
-      return ''
-  }
-}
 </script>
+
+<style scoped>
+.page-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 .45rem;
+  color: var(--accent);
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -.05em;
+  line-height: 1.05;
+}
+
+.page-description {
+  margin: .55rem 0 0;
+  color: var(--muted);
+}
+
+.logs-illustration {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 1.2rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.7rem;
+}
+
+.logs-empty {
+  padding: 2rem;
+  border: 1px dashed var(--line);
+  border-radius: 1.2rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.log-list {
+  display: grid;
+  gap: .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log-card {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.log-heading,
+.log-kind {
+  display: flex;
+  align-items: center;
+}
+
+.log-heading {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.log-kind {
+  gap: .45rem;
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+
+.log-kind .log-dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: #6886d8;
+}
+
+.log-warning .log-dot {
+  background: #d6993d;
+}
+
+.log-error .log-dot {
+  background: #cc6874;
+}
+
+time {
+  color: var(--muted);
+  font-size: .7rem;
+}
+
+.log-message {
+  margin: .6rem 0;
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+pre {
+  max-height: 14rem;
+  overflow: auto;
+  margin: 0;
+  padding: .75rem;
+  border-radius: .75rem;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: .72rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+</style>
