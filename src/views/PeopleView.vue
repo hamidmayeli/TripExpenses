@@ -111,8 +111,8 @@ h1 {
   flex: 0 0 auto;
   place-items: center;
   border-radius: 1.2rem;
-  background: #fce4ec;
-  color: #bb587d;
+  background: var(--person-one-bg);
+  color: var(--person-one-ink);
   font-size: 1.65rem;
 }
 
@@ -177,7 +177,7 @@ h1 {
 
 .form-error {
   margin: .6rem 0 0;
-  color: #b94f59;
+  color: var(--danger-ink);
   font-size: .8rem;
 }
 
@@ -234,18 +234,18 @@ h1 {
 }
 
 .avatar-1 {
-  background: #e9e5ff;
-  color: #7662bd;
+  background: var(--person-two-bg);
+  color: var(--person-two-ink);
 }
 
 .avatar-2 {
-  background: #e4f2e8;
-  color: #4a8960;
+  background: var(--person-three-bg);
+  color: var(--person-three-ink);
 }
 
 .avatar-3 {
-  background: #fff0e5;
-  color: #b57843;
+  background: var(--person-four-bg);
+  color: var(--person-four-ink);
 }
 
 .person-name {
@@ -270,8 +270,8 @@ h1 {
 }
 
 .remove-person:hover {
-  background: #fff0f0;
-  color: #b94f59;
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 
 .people-empty {

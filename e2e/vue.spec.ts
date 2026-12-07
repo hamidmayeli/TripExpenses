@@ -37,3 +37,29 @@ test('adds participants and splits the remainder from the mobile tab bar', async
   await page.getByRole('button', { name: /Save expense/ }).click()
   await expect(page.locator('.cost-title-row h3')).toHaveText('Dinner')
 })
+
+test('allows an offline exchange-rate override and remembers dark mode', async ({ page }) => {
+  await page.route('https://api.exchangerate-api.com/**', (route) => route.abort())
+  await page.goto('/summary')
+
+  await expect(page.getByRole('status')).toContainText('Could not get a live rate')
+  const rateInput = page.getByLabel('Pounds per euro')
+  await expect(rateInput).toHaveAttribute('min', '0.0001')
+  await rateInput.fill('0.91')
+  await expect.poll(() => rateInput.evaluate((input) => (input as HTMLInputElement).validity.valid)).toBe(true)
+  await page.getByRole('button', { name: 'Save rate' }).click()
+  await expect(page.locator('.rate-status')).toHaveText('Your rate')
+  await expect(page.locator('.rate-error')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect
+    .poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--page').trim()))
+    .toBe('#1d1820')
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByLabel('Pounds per euro')).toHaveValue('0.91')
+  await expect(page.locator('.rate-status')).toHaveText('Your rate')
+  await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
+})

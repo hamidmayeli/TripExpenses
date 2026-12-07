@@ -1,6 +1,30 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import { getRecords } from '@/store'
+
+type Theme = 'light' | 'dark'
+const THEME_STORAGE_KEY = 'trip-expenses-theme'
+
+function getInitialTheme(): Theme {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY)
+  if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+const theme = ref<Theme>(getInitialTheme())
+
+watch(
+  theme,
+  (value) => {
+    document.documentElement.dataset.theme = value
+    localStorage.setItem(THEME_STORAGE_KEY, value)
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', value === 'dark' ? '#1d1820' : '#bb587d')
+  },
+  { immediate: true },
+)
 
 const navigation = [
   { label: 'Expenses', to: '/', icon: '▤' },
@@ -30,6 +54,10 @@ async function exportToClipboard() {
   const yaml = toYaml(getRecords())
   await navigator.clipboard.writeText(yaml)
 }
+
+function toggleTheme() {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+}
 </script>
 
 <template>
@@ -43,6 +71,16 @@ async function exportToClipboard() {
         {{ item.label }}
       </RouterLink>
     </nav>
+    <button
+      class="theme-toggle"
+      type="button"
+      :aria-label="`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`"
+      :aria-pressed="theme === 'dark'"
+      @click="toggleTheme"
+    >
+      <span class="theme-toggle-icon" aria-hidden="true">{{ theme === 'dark' ? '☀' : '☾' }}</span>
+      <span class="theme-toggle-label">{{ theme === 'dark' ? 'Light mode' : 'Dark mode' }}</span>
+    </button>
     <button class="export-button" type="button" @click="exportToClipboard">
       <span aria-hidden="true">↗</span> Export
     </button>

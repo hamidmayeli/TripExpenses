@@ -196,8 +196,8 @@ async function removeItem(index: number) {
 }
 
 .delete-button:hover {
-  background: #fff0f0;
-  color: #b94f59;
+  background: var(--danger-bg);
+  color: var(--danger-ink);
 }
 
 .empty-state {

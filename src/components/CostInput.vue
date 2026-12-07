@@ -400,7 +400,7 @@ h3 {
 }
 
 .remaining-badge.is-over strong {
-  color: #b94f59;
+  color: var(--danger-ink);
 }
 
 .remaining-badge.is-settled {
